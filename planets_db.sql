@@ -1,0 +1,56 @@
+-- Create database and schema for planets project
+CREATE DATABASE IF NOT EXISTS planets_db
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+USE planets_db;
+
+-- Users table
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(255) NOT NULL UNIQUE,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  passwordHash VARCHAR(255) NOT NULL,
+  createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Planets table
+CREATE TABLE IF NOT EXISTS planets (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL UNIQUE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Questions table
+CREATE TABLE IF NOT EXISTS questions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  body TEXT NOT NULL,
+  userId INT,
+  planetId INT,
+  createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX (userId),
+  INDEX (planetId),
+  CONSTRAINT fk_questions_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE SET NULL,
+  CONSTRAINT fk_questions_planet FOREIGN KEY (planetId) REFERENCES planets(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Answers table
+CREATE TABLE IF NOT EXISTS answers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  body TEXT NOT NULL,
+  questionId INT,
+  userId INT,
+  createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX (questionId),
+  INDEX (userId),
+  CONSTRAINT fk_answers_question FOREIGN KEY (questionId) REFERENCES questions(id) ON DELETE CASCADE,
+  CONSTRAINT fk_answers_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Seed planets
+INSERT IGNORE INTO planets (id, name) VALUES
+  (1, 'Earth'),
+  (2, 'Mars'),
+  (3, 'Jupiter');
